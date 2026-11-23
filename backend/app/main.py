@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.errors import AppError
+from app.core.access import LOOPBACK_HOSTS, accepts_origin, normalize_origin
 from app.core.settings import get_settings
 from app.services.files import FILE_TYPES, public_task, require_task_file
 from app.services.media import ffmpeg_binary
@@ -102,24 +103,24 @@ app = FastAPI(title="Lee Toolbox", version="0.1.0", lifespan=lifespan,
 
 @app.middleware("http")
 async def local_access(request: Request, call_next):
-    # Prevent DNS rebinding and requests from unrelated websites to this local service.
+    # Keep local defaults; public sites must be explicitly configured and use
+    # same-origin requests. Forwarded headers are accepted only from our proxy.
     try:
-        host = urlsplit("http://" + request.headers.get("host", ""))
-        if host.hostname not in {"localhost", "127.0.0.1", "::1"} or host.username or host.password:
-            return error_response("INVALID_HOST", "此服务仅接受本机访问。", 403)
-        request_port = host.port or 80
+        host_header = request.headers.get("host", "")
+        if any(char in host_header for char in "/\\?#@"):
+            raise ValueError("Invalid Host header")
+        target = normalize_origin(f"{request.url.scheme}://{host_header}")
+        host = urlsplit(target)
+        if host.hostname not in LOOPBACK_HOSTS and target not in request.app.state.settings.public_origins:
+            return error_response("INVALID_HOST", "请使用已配置的工具箱站点地址。", 403)
         if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
             origin = request.headers.get("origin")
             if origin:
-                parsed = urlsplit(origin)
-                origin_port = parsed.port or (443 if parsed.scheme == "https" else 80)
-                if (parsed.scheme not in {"http", "https"} or parsed.hostname not in {"localhost", "127.0.0.1", "::1"}
-                        or parsed.username or parsed.password or parsed.path not in {"", "/"}
-                        or origin_port not in {request_port, int(os.environ.get("LEE_TOOLBOX_WEB_PORT", "5173"))}):
-                    return error_response("INVALID_ORIGIN", "请从本机工具箱页面发起操作。", 403)
+                if not accepts_origin(origin, target, int(os.environ.get("LEE_TOOLBOX_WEB_PORT", "5173"))):
+                    return error_response("INVALID_ORIGIN", "请从当前工具箱站点发起操作。", 403)
             elif request.headers.get("sec-fetch-site") == "cross-site":
                 return error_response("INVALID_ORIGIN", "请从本机工具箱页面发起操作。", 403)
-    except ValueError:
+    except (ValueError, UnicodeError):
         return error_response("INVALID_HOST", "请求地址格式不正确。", 403)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"

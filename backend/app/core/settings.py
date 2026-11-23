@@ -2,6 +2,8 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 
+from app.core.access import public_origins
+
 ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -15,6 +17,7 @@ class Settings:
     network_timeout: int = 20
     verify_timeout: int = 300
     max_active_tasks: int = 30
+    public_origins: tuple[str, ...] = ()
 
     @property
     def db_path(self):
@@ -37,6 +40,7 @@ class Settings:
 def get_settings() -> Settings:
     return Settings(
         data_dir=Path(os.environ.get("LEE_TOOLBOX_DATA_DIR", ROOT / "data")).expanduser().resolve(),
-        frontend_dir=ROOT / "frontend" / "dist",
+        frontend_dir=Path(os.environ.get("LEE_TOOLBOX_FRONTEND_DIR", ROOT / "frontend" / "dist")).expanduser().resolve(),
         worker_enabled=os.environ.get("LEE_TOOLBOX_WORKER", "1") != "0",
+        public_origins=public_origins(os.environ.get("LEE_TOOLBOX_PUBLIC_ORIGINS", "")),
     )

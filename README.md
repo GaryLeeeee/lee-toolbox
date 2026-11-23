@@ -26,3 +26,7 @@ Lee Toolbox 是一个可扩展的本地工具箱。
 - **日常启动**运行 `./scripts/start.sh`。
 - **开发调试**运行 `./scripts/dev.sh`，打开[开发页面](http://127.0.0.1:5173)。
 - **运行测试**执行 `./scripts/test.sh`。
+
+## 云服务器访问
+
+支持部署到 Ubuntu，通过 HTTPS 的公网 IP 或域名访问，整站可设置访问密码。步骤见 [部署说明](deploy/README.md)。Linux 不支持依赖 Apple 框架的 Live Photo 配对；收藏和最近使用保存在各浏览器中。
