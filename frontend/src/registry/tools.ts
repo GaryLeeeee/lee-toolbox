@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { Binary, Braces, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, ReplaceAll, Sparkles } from 'lucide-vue-next'
+import { Binary, Braces, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, ReplaceAll, Sparkles, Truck } from 'lucide-vue-next'
 
 export interface ToolDefinition {
   id: string
@@ -18,7 +18,7 @@ export const categories: ToolCategory[] = [{
 }, {
   id: 'developer', name: '开发工具', description: '在浏览器中处理 JSON、时间戳、Base64 和文本。', icon: Code2,
 }, {
-  id: 'life', name: '生活工具', description: '计算日期，按生日查询星座与四象。', icon: CalendarDays,
+  id: 'life', name: '生活工具', description: '查询快递物流、计算日期，按生日查询星座与四象。', icon: CalendarDays,
 }]
 export const tools: ToolDefinition[] = [{
   id: 'video-download', name: '视频下载',
@@ -86,4 +86,10 @@ export const tools: ToolDefinition[] = [{
   category: 'life', tags: ['星座', '生日', '四象', '火象', '土象', '风象', '水象'],
   route: '/tools/zodiac-lookup', execution: 'browser', icon: Sparkles,
   component: () => import('../tools/zodiac-lookup/ZodiacLookup.vue'),
+}, {
+  id: 'parcel-tracking', name: '快递查询',
+  description: '按运单号识别快递公司，在工具箱内查看中通、顺丰、圆通的官网物流。',
+  category: 'life', tags: ['快递', '物流', '运单号', '顺丰', '中通', '圆通', '韵达', '京东', '极兔', 'EMS', 'DHL'],
+  route: '/tools/parcel-tracking', execution: 'browser', icon: Truck,
+  component: () => import('../tools/parcel-tracking/ParcelTracking.vue'),
 }]

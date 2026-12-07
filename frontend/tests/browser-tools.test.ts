@@ -330,9 +330,85 @@ it('公网查询限流后可刷新，只有 IPv4 可用时仍显示结果', asyn
   }
 })
 
-it('生活工具分类显示日期计算器和星座查询入口', async () => {
+it('生活工具分类包含快递查询入口', async () => {
   const page = await open('/?category=life')
-  expect(page.findAll('.tool-card h3').map(title => title.text())).toEqual(['日期计算器', '星座与四象'])
+  expect(page.findAll('.tool-card h3').map(title => title.text())).toEqual(['日期计算器', '星座与四象', '快递查询'])
+  await router.push(page.get('a.tool-title-link[href="/tools/parcel-tracking"]').attributes('href'))
+  expect(page.get('h1').text()).toBe('快递查询')
+})
+
+it.each([
+  [' 79000000000000 ', '中通快递', 'https://www.zto.com/check/detail?waybills=79000000000000'],
+  ['SF0000000000000', '顺丰速运', 'https://www.sf-express.com/chn/sc/waybill/waybill-detail/SF0000000000000'],
+  ['YT0000000000000', '圆通速递', 'https://www.yto.net.cn/ytoExpress/waybill/waybillDetail?mailNo=YT0000000000000'],
+])('输入 %s 识别为 %s，提交时内嵌带单号的官网详情', async (number, name, url) => {
+  const openOfficial = vi.spyOn(window, 'open').mockReturnValue(null)
+  const page = await open('/tools/parcel-tracking')
+  expect(page.get('#parcel-carrier option:checked').text()).toBe('自动识别')
+  await page.get('#parcel-number').setValue(number)
+  expect(page.get('[role="status"]').text()).toContain(`可能是${name}`)
+  expect(page.find('iframe').exists()).toBe(false)
+
+  await page.get('form').trigger('submit')
+  const frame = page.get('iframe')
+  expect(frame.attributes('title')).toBe(`${name}运单详情`)
+  expect(frame.attributes('src')).toBe(url)
+  expect(page.get('a[target="_blank"]').attributes('href')).toBe(url)
+  expect(openOfficial).not.toHaveBeenCalled()
+})
+
+it('运单号无法识别时可手选，切换公司会清除旧详情', async () => {
+  const page = await open('/tools/parcel-tracking')
+  const number = page.get('#parcel-number')
+  const company = page.get('#parcel-carrier')
+  const form = page.get('form')
+  await number.setValue(' 00000001 ')
+  expect(page.get('[role="status"]').text()).toContain('请手动选择')
+  expect(page.get<HTMLButtonElement>('button[type="submit"]').element.disabled).toBe(true)
+  await form.trigger('submit')
+  expect(page.find('iframe').exists()).toBe(false)
+
+  await company.setValue('zhongtong')
+  await form.trigger('submit')
+  expect(page.get('iframe').attributes('src')).toBe('https://www.zto.com/check/detail?waybills=00000001')
+
+  await company.setValue('shunfeng')
+  expect(page.find('iframe').exists()).toBe(false)
+  await number.setValue('79000000000000')
+  await form.trigger('submit')
+  expect(page.get('iframe').attributes('title')).toBe('顺丰速运运单详情')
+})
+
+it('快递查询拦截粘贴了整段订单文案的输入', async () => {
+  const page = await open('/tools/parcel-tracking')
+  await page.get('#parcel-carrier').setValue('zhongtong')
+  await page.get('#parcel-number').setValue('运单号：00000001')
+  await page.get('form').trigger('submit')
+  expect(page.get('[role="alert"]').text()).toContain('6 至 32 位')
+  expect(page.find('iframe').exists()).toBe(false)
+})
+
+it('无法页内查件时提示并提供官网入口，不自动跳转', async () => {
+  const openOfficial = vi.spyOn(window, 'open').mockReturnValue(null)
+  const page = await open('/tools/parcel-tracking')
+  await page.get('#parcel-number').setValue('JT0000000000000')
+  await page.get('form').trigger('submit')
+  expect(page.get('.parcel-result [role="status"]').text()).toContain('暂不支持页内直接查件')
+  expect(page.get('a[target="_blank"]').attributes('href')).toBe('https://www.jtexpress.com.cn/track')
+  expect(page.find('iframe').exists()).toBe(false)
+  expect(openOfficial).not.toHaveBeenCalled()
+})
+
+it('重复查询会刷新详情，清空单号会移除当前详情', async () => {
+  const page = await open('/tools/parcel-tracking')
+  await page.get('#parcel-number').setValue('79000000000000')
+  const form = page.get('form')
+  await form.trigger('submit')
+  const firstFrame = page.get('iframe').element
+  await form.trigger('submit')
+  expect(page.get('iframe').element).not.toBe(firstFrame)
+  await page.get('#parcel-number').setValue('')
+  expect(page.find('iframe').exists()).toBe(false)
 })
 
 it('日期计算默认用北京时间的今天，能计算日期差并显示推算日期的星期和农历', async () => {
