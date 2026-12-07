@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { Binary, Braces, CalendarClock, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, ReplaceAll, Sparkles, Truck } from 'lucide-vue-next'
+import { Binary, Braces, CalendarClock, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, Regex, ReplaceAll, Sparkles, Truck } from 'lucide-vue-next'
 
 export interface ToolDefinition {
   id: string
@@ -80,6 +80,12 @@ export const tools: ToolDefinition[] = [{
   category: 'developer', tags: ['Cron', 'Crontab', '定时任务', '调度', 'Linux', 'Go', 'Java', 'Spring', 'Quartz'],
   route: '/tools/cron-preview', execution: 'browser', icon: CalendarClock,
   component: () => import('../tools/cron-preview/CronPreview.vue'),
+}, {
+  id: 'regex-tester', name: '正则测试器',
+  description: '使用 Go regexp 实时查看匹配高亮、捕获组、字节位置和替换结果。',
+  category: 'developer', tags: ['正则', 'Regex', 'Regexp', 'Go', 'Golang', 'RE2', '捕获组', '替换'],
+  route: '/tools/regex-tester', execution: 'browser', icon: Regex,
+  component: () => import('../tools/regex-tester/RegexTester.vue'),
 }, {
   id: 'date-calculator', name: '日期计算器',
   description: '计算两个日期相差多少天，也可按天或工作日向前、向后推算。',

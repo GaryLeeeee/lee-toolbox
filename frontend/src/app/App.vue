@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { ArrowUpRight, Check, ChevronRight, Clock3, LayoutGrid, ListTodo, Menu, ShieldCheck, Star, X, AlertCircle } from 'lucide-vue-next'
+import { ArrowUpRight, Check, ChevronRight, Clock3, Info, LayoutGrid, ListTodo, Menu, ShieldCheck, Star, X, AlertCircle } from 'lucide-vue-next'
 import { categories, tools } from '../registry/tools'
 import { favoriteCount } from '../shared/preferences'
 import { activeTasks, refreshHealth, startPolling, state } from '../shared/state'
@@ -48,6 +48,10 @@ onUnmounted(() => document.removeEventListener('keydown', escape))
       </div>
     </aside>
     <div class="workspace">
+      <div class="site-notice" role="note" aria-labelledby="site-notice-title">
+        <Info :size="15" aria-hidden="true" />
+        <p><strong id="site-notice-title">平台声明</strong>本系统由 AI 生成和迭代，仅供学习与调试，不用于商业用途。工具结果供参考，正式使用前请核验。</p>
+      </div>
       <header class="topbar">
         <div class="breadcrumbs"><button class="icon-button mobile-menu" aria-label="打开导航" :aria-expanded="mobileOpen" @click="mobileOpen = true"><Menu :size="21" /></button><span class="breadcrumb-root">工具箱</span><ChevronRight :size="14" /><strong>{{ title }}</strong></div>
         <div class="topbar-right">

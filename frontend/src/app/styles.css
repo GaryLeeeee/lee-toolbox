@@ -43,6 +43,13 @@ h1,h2,h3,p { margin: 0; }
 .local-note p { margin-top: 5px; font-size: 12px; color: #9aa496; }
 .sidebar-footer { margin-top: 20px; display: flex; justify-content: space-between; padding: 0 8px; font-size: 12px; letter-spacing: .7px; color: #a8b0a8; }
 .workspace { flex: 1; margin-left: 238px; min-width: 0; min-height: 100vh; display: flex; flex-direction: column; }
+.site-notice {
+  display: flex; align-items: flex-start; justify-content: center; gap: 8px;
+  padding: 8px 17px; background: var(--green-light); border-bottom: 1px solid var(--line);
+  color: #4f6257; font-size: 12px; line-height: 1.65;
+}
+.site-notice svg { margin-top: 2px; color: var(--green); }
+.site-notice strong { margin-inline-end: 8px; color: var(--green-dark); font-weight: 600; }
 .topbar { height: 74px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line); padding: 0 40px; gap: 20px; }
 .breadcrumbs { display: flex; align-items: center; gap: 13px; color: #a0aaa3; font-size: 13px; }
 .breadcrumb-root { color: #8c978f; }

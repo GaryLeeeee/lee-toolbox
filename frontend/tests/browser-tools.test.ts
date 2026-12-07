@@ -21,7 +21,7 @@ afterEach(() => {
 it('在首页分类显示开发工具，点击链接可进入对应页面', async () => {
   const page = await open('/?category=developer')
   expect(page.findAll('.tool-card h3').map(title => title.text())).toEqual([
-    'JSON 格式化', '时间戳转换', 'Base64 互转', '文本差异对比', '分隔符批量替换', 'IP 归属地查询', 'Cron 时间预览',
+    'JSON 格式化', '时间戳转换', 'Base64 互转', '文本差异对比', '分隔符批量替换', 'IP 归属地查询', 'Cron 时间预览', '正则测试器',
   ])
   const link = page.get('a.tool-title-link[href="/tools/json-format"]')
   await router.push(link.attributes('href'))
@@ -58,6 +58,18 @@ it('Cron 工具按所选方言解释字段，切换时区后重新预览并显�
   expect(page.findAll('.cron-prompts pre')[0].text()).toContain('Quartz CronTrigger')
   expect(page.findAll('.cron-prompts pre')[0].text()).toContain('UTC')
   expect(page.findAll('.cron-prompts pre')[1].text()).toContain('每月最后一个工作日')
+})
+
+it('正则示例在同一页填入测试文本，并按需启用替换', async () => {
+  const page = await open('/tools/regex-tester')
+  const examples = page.get('section[aria-labelledby="regex-examples-title"]')
+  await examples.get('button[aria-label="试用手机号脱敏"]').trigger('click')
+  expect(page.get<HTMLTextAreaElement>('#regex-source').element.value).toBe('测试号码 13800001234')
+  expect(page.get<HTMLTextAreaElement>('#regex-replacement').element.value).toBe('${head}****${tail}')
+
+  await examples.get('button[aria-label="试用提取数字"]').trigger('click')
+  expect(page.get<HTMLTextAreaElement>('#regex-pattern').element.value).toBe(String.raw`\d+`)
+  expect(page.find('#regex-replacement').exists()).toBe(false)
 })
 
 it('输入时实时校验和格式化 JSON，切换缩进或压缩立即生效', async () => {
