@@ -10,6 +10,7 @@
     "test": "vitest"
   },
   "dependencies": {
+    "croner": "11.1.0",
     "diff": "^9.0.0",
     "ipaddr.js": "^2.5.0",
     "lucide-vue-next": "^0.468.0",

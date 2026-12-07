@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { Binary, Braces, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, ReplaceAll, Sparkles, Truck } from 'lucide-vue-next'
+import { Binary, Braces, CalendarClock, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, ReplaceAll, Sparkles, Truck } from 'lucide-vue-next'
 
 export interface ToolDefinition {
   id: string
@@ -74,6 +74,12 @@ export const tools: ToolDefinition[] = [{
   category: 'developer', tags: ['IP', '地区', '公网', 'IPv4', 'IPv6'],
   route: '/tools/ip-location', execution: 'browser', icon: Globe,
   component: () => import('../tools/ip-location/IpLocation.vue'),
+}, {
+  id: 'cron-preview', name: 'Cron 时间预览',
+  description: '选择调度器和时区，查看 Cron 表达式的字段含义和接下来 10 次触发时间。',
+  category: 'developer', tags: ['Cron', 'Crontab', '定时任务', '调度', 'Linux', 'Go', 'Java', 'Spring', 'Quartz'],
+  route: '/tools/cron-preview', execution: 'browser', icon: CalendarClock,
+  component: () => import('../tools/cron-preview/CronPreview.vue'),
 }, {
   id: 'date-calculator', name: '日期计算器',
   description: '计算两个日期相差多少天，也可按天或工作日向前、向后推算。',

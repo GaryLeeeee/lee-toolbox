@@ -21,12 +21,43 @@ afterEach(() => {
 it('在首页分类显示开发工具，点击链接可进入对应页面', async () => {
   const page = await open('/?category=developer')
   expect(page.findAll('.tool-card h3').map(title => title.text())).toEqual([
-    'JSON 格式化', '时间戳转换', 'Base64 互转', '文本差异对比', '分隔符批量替换', 'IP 归属地查询',
+    'JSON 格式化', '时间戳转换', 'Base64 互转', '文本差异对比', '分隔符批量替换', 'IP 归属地查询', 'Cron 时间预览',
   ])
   const link = page.get('a.tool-title-link[href="/tools/json-format"]')
   await router.push(link.attributes('href'))
   expect(page.get('h1').text()).toBe('JSON 格式化')
   expect(page.get('#json-source').exists()).toBe(true)
+})
+
+it('Cron 工具按所选方言解释字段，切换时区后重新预览并显示对应提示词', async () => {
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-06T20:00:00Z'))
+  const page = await open('/tools/cron-preview')
+  expect(page.get('h1').text()).toBe('Cron 时间预览')
+  expect(page.findAll('.cron-runs li')).toHaveLength(10)
+  expect(page.get('.cron-runs time').attributes('datetime')).toBe('2026-12-07T01:30:00.000Z')
+  expect(page.findAll('tbody th').map(field => field.text())).toEqual(['分', '时', '日', '月', '星期'])
+
+  const dial = page.get('#cron-dialect')
+  const expression = page.get('#cron-expression')
+  expect(dial.findAll('option').filter(option => option.text().startsWith('Go'))).toHaveLength(1)
+  await dial.setValue('go')
+  expect(page.findAll('tbody th').map(field => field.text())).toEqual(['分', '时', '日', '月', '星期'])
+  await expression.setValue('12 30 9 * * MON')
+  expect(page.findAll('tbody th').map(field => field.text())).toEqual(['秒', '分', '时', '日', '月', '星期'])
+  await page.get('form').trigger('submit')
+  expect(page.get('.cron-runs time').attributes('datetime')).toBe('2026-12-07T01:30:12.000Z')
+  expect(page.findAll('.cron-prompts pre')[0].text()).toContain('WithSeconds()')
+
+  await page.get('#cron-dialect').setValue('quartz')
+  expect(page.find('.cron-runs').exists()).toBe(false)
+  expect(page.findAll('tbody th').map(field => field.text())).toEqual(['秒', '分', '时', '日', '月', '星期', '年'])
+  await page.get('#cron-expression').setValue('0 30 9 ? * 1')
+  await page.get('#cron-timezone').setValue('UTC')
+  await page.get('form').trigger('submit')
+  expect(page.get('.cron-runs time').attributes('datetime')).toBe('2026-12-13T09:30:00.000Z')
+  expect(page.findAll('.cron-prompts pre')[0].text()).toContain('Quartz CronTrigger')
+  expect(page.findAll('.cron-prompts pre')[0].text()).toContain('UTC')
+  expect(page.findAll('.cron-prompts pre')[1].text()).toContain('每月最后一个工作日')
 })
 
 it('输入时实时校验和格式化 JSON，切换缩进或压缩立即生效', async () => {
