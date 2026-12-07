@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { Binary, Braces, CalendarClock, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, Regex, ReplaceAll, Sparkles, Truck } from 'lucide-vue-next'
+import { Binary, BookOpen, Braces, CalendarClock, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, Regex, ReplaceAll, Sparkles, Truck } from 'lucide-vue-next'
 
 export interface ToolDefinition {
   id: string
@@ -104,4 +104,10 @@ export const tools: ToolDefinition[] = [{
   category: 'life', tags: ['快递', '物流', '运单号', '顺丰', '中通', '圆通', '韵达', '京东', '极兔', 'EMS', 'DHL'],
   route: '/tools/parcel-tracking', execution: 'browser', icon: Truck,
   component: () => import('../tools/parcel-tracking/ParcelTracking.vue'),
+}, {
+  id: 'answer-book', name: '答案之书',
+  description: '默想或写下一个问题，翻开一页，随机获得一句答案。',
+  category: 'life', tags: ['答案', '随机', '翻页', '娱乐'],
+  route: '/tools/answer-book', execution: 'browser', icon: BookOpen,
+  component: () => import('../tools/answer-book/AnswerBook.vue'),
 }]

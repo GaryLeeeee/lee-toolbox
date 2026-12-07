@@ -375,9 +375,27 @@ it('公网查询限流后可刷新，只有 IPv4 可用时仍显示结果', asyn
 
 it('生活工具分类包含快递查询入口', async () => {
   const page = await open('/?category=life')
-  expect(page.findAll('.tool-card h3').map(title => title.text())).toEqual(['日期计算器', '星座与四象', '快递查询'])
+  expect(page.findAll('.tool-card h3').map(title => title.text())).toEqual(['日期计算器', '星座与四象', '快递查询', '答案之书'])
   await router.push(page.get('a.tool-title-link[href="/tools/parcel-tracking"]').attributes('href'))
   expect(page.get('h1').text()).toBe('快递查询')
+})
+
+it('答案之书支持默想和写下问题，连续翻页会换一句答案', async () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0)
+  const page = await open('/?category=life')
+  await router.push(page.get('a.tool-title-link[href="/tools/answer-book"]').attributes('href'))
+  expect(page.get('h1').text()).toBe('答案之书')
+  expect(page.get('form button').text()).toBe('翻开答案')
+
+  await page.get('form').trigger('submit')
+  const firstAnswer = page.get('blockquote').text()
+  expect(firstAnswer).toBeTruthy()
+  expect(page.get('form button').text()).toBe('再翻一页')
+
+  await page.get('#book-question').setValue('  现在开始写草稿吗？  ')
+  await page.get('form').trigger('submit')
+  expect(page.get('[role="status"]').text()).toContain('现在开始写草稿吗？')
+  expect(page.get('blockquote').text()).not.toBe(firstAnswer)
 })
 
 it.each([
