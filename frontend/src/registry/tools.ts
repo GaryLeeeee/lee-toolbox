@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { Binary, BookOpen, Braces, CalendarClock, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, Regex, ReplaceAll, ScanText, Soup, Sparkles, Truck } from 'lucide-vue-next'
+import { Binary, BookOpen, Braces, CalendarClock, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, Link2, Regex, ReplaceAll, ScanText, Soup, Sparkles, Truck } from 'lucide-vue-next'
 
 export interface ToolDefinition {
   id: string
@@ -62,6 +62,12 @@ export const tools: ToolDefinition[] = [{
   category: 'developer', tags: ['Base64', 'Base64URL', '编码', '解码'],
   route: '/tools/base64-convert', execution: 'browser', icon: Binary,
   component: () => import('../tools/base64-convert/Base64Convert.vue'),
+}, {
+  id: 'url-codec', name: 'URL 编解码',
+  description: '将文本与 UTF-8 百分号编码互转，支持 URL 参数值和表单参数值。',
+  category: 'developer', tags: ['URL', 'URI', '编码', '解码', '百分号编码', '查询参数', '表单'],
+  route: '/tools/url-codec', execution: 'browser', icon: Link2,
+  component: () => import('../tools/url-codec/UrlCodec.vue'),
 }, {
   id: 'text-diff', name: '文本差异对比',
   description: '逐行比较两段文本，标出新增、删除及对应行号。',

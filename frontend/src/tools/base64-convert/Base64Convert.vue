@@ -47,7 +47,10 @@ function convert(transform: (value: string) => string) {
         <CopyTextButton :text="output">复制结果</CopyTextButton>
         <button type="button" class="button button-ghost" :disabled="!source" @click="source = ''">清空</button>
       </div>
-      <p class="browser-hint">解码也支持 Base64URL，结果按 UTF-8 读取。</p>
+      <div class="browser-panel-heading">
+        <p class="browser-hint">解码也支持 Base64URL，结果按 UTF-8 读取。</p>
+        <RouterLink class="text-link" :to="{ name: 'url-codec' }">URL 编解码</RouterLink>
+      </div>
     </section>
   </BrowserToolPage>
 </template>

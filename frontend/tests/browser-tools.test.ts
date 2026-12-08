@@ -21,7 +21,7 @@ afterEach(() => {
 it('在首页分类显示开发工具，点击链接可进入对应页面', async () => {
   const page = await open('/?category=developer')
   expect(page.findAll('.tool-card h3').map(title => title.text())).toEqual([
-    'JSON 格式化', '时间戳转换', 'Base64 互转', '文本差异对比', '分隔符批量替换', 'IP 归属地查询', 'Cron 时间预览', '正则测试器',
+    'JSON 格式化', '时间戳转换', 'Base64 互转', 'URL 编解码', '文本差异对比', '分隔符批量替换', 'IP 归属地查询', 'Cron 时间预览', '正则测试器',
   ])
   const link = page.get('a.tool-title-link[href="/tools/json-format"]')
   await router.push(link.attributes('href'))
@@ -229,6 +229,38 @@ it('Base64 可往返中文和 Emoji，拒绝非 UTF-8 字节', async () => {
   await input.setValue('/w==')
   await decode.trigger('click')
   expect(page.get('[role="alert"]').text()).toContain('不是有效的 UTF-8')
+  expect(output.element.value).toBe('')
+})
+
+it('可从 Base64 进入 URL 编解码，往返中文并按所选方式处理加号', async () => {
+  const page = await open('/tools/base64-convert')
+  await router.push(page.get('a[href="/tools/url-codec"]').attributes('href'))
+  expect(page.get('h1').text()).toBe('URL 编解码')
+  const input = page.get<HTMLTextAreaElement>('#url-codec-source')
+  const output = page.get<HTMLTextAreaElement>('#url-codec-result')
+  const encode = page.findAll('button').find(button => button.text() === 'URL 编码')!
+  const decode = page.findAll('button').find(button => button.text() === 'URL 解码')!
+
+  await input.setValue('%E5%8E%A6%E9%97%A8%E5%B8%82')
+  await decode.trigger('click')
+  expect(output.element.value).toBe('厦门市')
+  await input.setValue('厦门市')
+  await encode.trigger('click')
+  expect(output.element.value).toBe('%E5%8E%A6%E9%97%A8%E5%B8%82')
+
+  await input.setValue('a+b%2Bc')
+  await decode.trigger('click')
+  expect(output.element.value).toBe('a+b+c')
+  await page.get('#url-codec-mode').setValue('form')
+  await decode.trigger('click')
+  expect(output.element.value).toBe('a b+c')
+  await input.setValue('a b+c')
+  await encode.trigger('click')
+  expect(output.element.value).toBe('a+b%2Bc')
+
+  await input.setValue('%E5%8E')
+  await decode.trigger('click')
+  expect(page.get('[role="alert"]').text()).toContain('UTF-8')
   expect(output.element.value).toBe('')
 })
 
