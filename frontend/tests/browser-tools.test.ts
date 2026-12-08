@@ -375,7 +375,9 @@ it('公网查询限流后可刷新，只有 IPv4 可用时仍显示结果', asyn
 
 it('生活工具分类包含快递查询入口', async () => {
   const page = await open('/?category=life')
-  expect(page.findAll('.tool-card h3').map(title => title.text())).toEqual(['日期计算器', '星座与四象', '快递查询', '答案之书'])
+  expect(page.findAll('.tool-card h3').map(title => title.text())).toEqual([
+    '日期计算器', '星座与四象', '快递查询', '答案之书', '今天吃什么',
+  ])
   await router.push(page.get('a.tool-title-link[href="/tools/parcel-tracking"]').attributes('href'))
   expect(page.get('h1').text()).toBe('快递查询')
 })
@@ -396,6 +398,87 @@ it('答案之书支持默想和写下问题，连续翻页会换一句答案', a
   await page.get('form').trigger('submit')
   expect(page.get('[role="status"]').text()).toContain('现在开始写草稿吗？')
   expect(page.get('blockquote').text()).not.toBe(firstAnswer)
+})
+
+it('今天吃什么按启用的餐食抽签，重开后记住名单和上次结果', async () => {
+  const random = vi.spyOn(Math, 'random').mockReturnValue(0)
+  const page = await open('/?category=life')
+  await router.push(page.get('a.tool-title-link[href="/tools/meal-picker"]').attributes('href'))
+  const menu = '牛肉面，馄饨\n煲仔饭、牛肉面'
+  const options = () => page.findAll('button.meal-option')
+  const draw = () => page.get<HTMLButtonElement>('button.button-primary')
+  try {
+    expect(page.get('h1').text()).toBe('今天吃什么')
+    expect(options().length).toBeGreaterThan(1)
+
+    await page.get('#meal-menu').setValue(menu)
+    expect(options().map(option => option.text())).toEqual(['牛肉面', '馄饨', '煲仔饭'])
+    await options()[0].trigger('click')
+    expect(options()[0].attributes('aria-pressed')).toBe('false')
+    await draw().trigger('click')
+    expect(page.get('[role="status"]').text()).toBe('馄饨')
+    await draw().trigger('click')
+    expect(page.get('[role="status"]').text()).toBe('煲仔饭')
+
+    await router.push('/')
+    await router.push('/tools/meal-picker')
+    expect(page.get<HTMLTextAreaElement>('#meal-menu').element.value).toBe(menu)
+    expect(options()[0].attributes('aria-pressed')).toBe('true')
+    random.mockReturnValue(0.99)
+    await draw().trigger('click')
+    expect(page.get('[role="status"]').text()).toBe('馄饨')
+
+    await page.get('input[type="checkbox"]').setValue(false)
+    random.mockReturnValue(0.4)
+    await draw().trigger('click')
+    expect(page.get('[role="status"]').text()).toBe('馄饨')
+
+    await page.get('#meal-menu').setValue(' ')
+    expect(draw().element.disabled).toBe(true)
+  } finally {
+    localStorage.removeItem('lee-toolbox:meal-picker:menu')
+    localStorage.removeItem('lee-toolbox:meal-picker:last-meal')
+  }
+})
+
+it('今天吃什么按多选的类型和口味筛选，兼容已有名单和自定义标签', async () => {
+  const page = await open('/tools/meal-picker')
+  const options = () => page.findAll('button.meal-option')
+  const names = () => options().map(option => option.text())
+  const draw = () => page.get<HTMLButtonElement>('button.button-primary')
+  async function toggleTag(label: string) {
+    const tag = page.findAll('button.meal-tag').find(button => button.text() === label)
+    if (!tag) throw new Error(`缺少偏好标签 ${label}`)
+    await tag.trigger('click')
+  }
+
+  try {
+    expect(options().length).toBeGreaterThan(12)
+    await page.get('#meal-menu').setValue('煲仔饭、馄饨\n自制辣拌面 | 面 辣\n自制泡菜饭｜饭 辣\n今日特餐')
+    await toggleTag('面')
+    await toggleTag('饭')
+    expect(names()).toEqual(['煲仔饭', '自制辣拌面', '自制泡菜饭'])
+
+    await toggleTag('辣')
+    expect(names()).toEqual(['自制辣拌面', '自制泡菜饭'])
+    await options()[0].trigger('click')
+    await draw().trigger('click')
+    expect(page.get('[role="status"]').text()).toBe('自制泡菜饭')
+
+    await toggleTag('面')
+    await toggleTag('饭')
+    await toggleTag('粥')
+    expect(names()).toEqual([])
+    expect(draw().element.disabled).toBe(true)
+    expect(page.text()).toContain('没有符合偏好的餐食')
+
+    await page.get('.meal-preferences .browser-panel-heading button').trigger('click')
+    expect(names()).toEqual(['煲仔饭', '馄饨', '自制辣拌面', '自制泡菜饭', '今日特餐'])
+    expect(options()[2].attributes('aria-pressed')).toBe('false')
+  } finally {
+    localStorage.removeItem('lee-toolbox:meal-picker:menu')
+    localStorage.removeItem('lee-toolbox:meal-picker:last-meal')
+  }
 })
 
 it.each([

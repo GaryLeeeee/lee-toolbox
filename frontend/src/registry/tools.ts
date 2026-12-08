@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { Binary, BookOpen, Braces, CalendarClock, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, Regex, ReplaceAll, Sparkles, Truck } from 'lucide-vue-next'
+import { Binary, BookOpen, Braces, CalendarClock, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, Regex, ReplaceAll, Soup, Sparkles, Truck } from 'lucide-vue-next'
 
 export interface ToolDefinition {
   id: string
@@ -110,4 +110,10 @@ export const tools: ToolDefinition[] = [{
   category: 'life', tags: ['答案', '随机', '翻页', '娱乐'],
   route: '/tools/answer-book', execution: 'browser', icon: BookOpen,
   component: () => import('../tools/answer-book/AnswerBook.vue'),
+}, {
+  id: 'meal-picker', name: '今天吃什么',
+  description: '按类型和口味筛选后随机选餐，支持自定义名单、临时排除和跳过上次结果。',
+  category: 'life', tags: ['美食', '吃饭', '菜单', '午餐', '晚餐', '抽签', '随机'],
+  route: '/tools/meal-picker', execution: 'browser', icon: Soup,
+  component: () => import('../tools/meal-picker/MealPicker.vue'),
 }]
