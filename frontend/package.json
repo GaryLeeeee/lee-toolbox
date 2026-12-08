@@ -10,11 +10,16 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@tesseract.js-data/chi_sim": "1.0.0",
+    "@tesseract.js-data/chi_tra": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
     "croner": "11.1.0",
     "diff": "^9.0.0",
     "ipaddr.js": "^2.5.0",
     "lucide-vue-next": "^0.468.0",
     "svgaplayerweb": "2.3.2",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"
   },
@@ -25,6 +30,7 @@
     "jsdom": "^26.1.0",
     "typescript": "~5.7.2",
     "vite": "^6.0.5",
+    "vite-plugin-static-copy": "3.2.0",
     "vitest": "^3.2.7",
     "vue-tsc": "^2.2.0"
   }

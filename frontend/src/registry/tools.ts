@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { Binary, BookOpen, Braces, CalendarClock, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, Regex, ReplaceAll, Soup, Sparkles, Truck } from 'lucide-vue-next'
+import { Binary, BookOpen, Braces, CalendarClock, CalendarDays, Clapperboard, Clock3, Code2, Diff, Download, Film, Globe, Images, Regex, ReplaceAll, ScanText, Soup, Sparkles, Truck } from 'lucide-vue-next'
 
 export interface ToolDefinition {
   id: string
@@ -14,7 +14,7 @@ export interface ToolDefinition {
 }
 export interface ToolCategory { id: string; name: string; description: string; icon: Component }
 export const categories: ToolCategory[] = [{
-  id: 'media', name: '图片与影音', description: '保存图片和视频，在线预览动画素材。', icon: Film,
+  id: 'media', name: '图片与影音', description: '处理图片和视频，在线预览动画素材。', icon: Film,
 }, {
   id: 'developer', name: '开发工具', description: '在浏览器中处理 JSON、时间戳、Base64 和文本。', icon: Code2,
 }, {
@@ -38,6 +38,12 @@ export const tools: ToolDefinition[] = [{
   category: 'media', tags: ['SVGA', '动画', '播放', '预览', 'URL', '上传'],
   route: '/tools/svga-player', execution: 'browser', icon: Clapperboard,
   component: () => import('../tools/svga-player/SvgaPlayer.vue'),
+}, {
+  id: 'screenshot-ocr', name: '截图提取文字',
+  description: '粘贴或选择图片，在浏览器中识别中英文，可编辑并复制结果。',
+  category: 'media', tags: ['OCR', '截图', '图片', '文字识别', '简体中文', '繁体中文', '英文'],
+  route: '/tools/screenshot-ocr', execution: 'browser', icon: ScanText,
+  component: () => import('../tools/screenshot-ocr/ScreenshotOcr.vue'),
 }, {
   id: 'json-format', name: 'JSON 格式化',
   description: '实时校验、格式化或压缩 JSON，保留原有字段顺序和数字精度。',
